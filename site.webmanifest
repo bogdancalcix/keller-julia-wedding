@@ -1,0 +1,21 @@
+{
+  "name": "Keller & Julia · 17–18.09.2027",
+  "short_name": "Keller & Julia",
+  "description": "Wedding Invitation · Villa Cattani Stuart, Pesaro, Italy · September 17–18, 2027",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FCFDF7",
+  "theme_color": "#2C4C5C",
+  "icons": [
+    {
+      "src": "favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

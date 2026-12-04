@@ -1,0 +1,272 @@
+/* ==========================================================================
+   KELLER & JULIA · 17–18.09.2027 · VILLA CATTANI STUART, PESARO
+   Atelier: My Wedding Art (mywedding.art)
+   Palette derived 1:1 from the couple's 6-swatch Italian garden moodboard:
+     #AAB187 Olive Sage · #D7E1AD Meadow Green · #7DA4B3 Adriatic Blue
+     #CFE3EE Powder Sky · #FDF6DC Buttercream  · #FCFDF7 Silk Ivory
+   ========================================================================== */
+
+:root {
+  --ease-couture: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Remap template design tokens to Keller & Julia's Adriatic & Olive Garden Palette */
+  --cream:            #FCFDF7;   /* Swatch 6 · Silk Ivory */
+  --paper:            #F6F2E4;   /* Softened Swatch 5 · Buttercream Linen */
+  --ink:              #1E2C33;   /* Deep Coastal Slate Charcoal */
+  --muted-foreground: #596870;   /* Warm Coastal Stone */
+  --burgundy:         #2C4C5C;   /* Deep Adriatic Slate Blue (rich sister of #7DA4B3) */
+  --burgundy-deep:    #1E3745;   /* Deep Twilight Adriatic Velvet */
+  --gold:             #9CA67A;   /* Refined Olive Sage (#AAB187) */
+  --gold-deep:        #6D7850;   /* Deep Villa Olive (WCAG AA+ on Silk Ivory) */
+  --gold-light:       #D7E1AD;   /* Swatch 2 · Meadow Green Highlight */
+  --sky-mist:         #CFE3EE;   /* Swatch 4 · Powder Sky */
+  --buttercream:      #FDF6DC;   /* Swatch 5 · Soft Buttercream */
+  --adriatic-mid:     #7DA4B3;   /* Swatch 3 · Dusty Adriatic Blue */
+
+  /* Coastal Twilight Radial Vignettes (preserving bright Adriatic sky & garden glow) */
+  --scrim-warm-hero:
+    radial-gradient(ellipse 72% 58% at 50% 48%, rgba(20, 36, 46, 0.48) 0%, rgba(20, 36, 46, 0.16) 68%, rgba(20, 36, 46, 0.32) 100%),
+    linear-gradient(180deg, rgba(20, 36, 46, 0.24) 0%, rgba(20, 36, 46, 0.10) 40%, rgba(20, 36, 46, 0.50) 100%);
+
+  --scrim-warm-gardens:
+    radial-gradient(ellipse 80% 70% at 50% 50%, rgba(20, 36, 46, 0.62) 0%, rgba(20, 36, 46, 0.38) 72%, rgba(20, 36, 46, 0.48) 100%),
+    linear-gradient(180deg, rgba(20, 36, 46, 0.22) 0%, rgba(20, 36, 46, 0.44) 50%, rgba(20, 36, 46, 0.56) 100%);
+
+  --scrim-warm-closing:
+    radial-gradient(ellipse 72% 58% at 50% 50%, rgba(20, 36, 46, 0.48) 0%, rgba(20, 36, 46, 0.18) 72%, rgba(20, 36, 46, 0.36) 100%),
+    linear-gradient(180deg, rgba(20, 36, 46, 0.22) 0%, rgba(20, 36, 46, 0.16) 45%, rgba(20, 36, 46, 0.52) 100%);
+}
+
+.scrim-warm-hero {
+  background-image: var(--scrim-warm-hero);
+}
+
+.scrim-warm-gardens {
+  background-image: var(--scrim-warm-gardens);
+}
+
+.scrim-warm-closing {
+  background-image: var(--scrim-warm-closing);
+}
+
+/* Sculptural Light Serif Structural Section Headings (Cormorant Garamond 300) */
+.section-heading-couture {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: clamp(2.35rem, 6.2vw, 3.45rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+/* Deep Coastal Adriatic Velvet Backdrop (for RSVP section & Replies password gate) */
+.linen {
+  position: relative;
+  background-color: #213c4b !important;
+  background-image:
+    radial-gradient(ellipse 85% 65% at 50% 16%, rgba(62, 102, 120, 0.52) 0%, rgba(33, 60, 75, 0.28) 56%, rgba(20, 39, 50, 0.72) 100%) !important;
+  background-size: cover !important;
+}
+
+.linen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E");
+}
+
+.linen > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Generous Ornate-Card Padding Around Double-Olive SVG Frame */
+.ornate-card-pad {
+  padding-inline: 2.25rem !important;
+}
+
+.ornate-card-pad--folio {
+  padding-block: 3rem !important;
+}
+
+@media (min-width: 640px) {
+  .ornate-card-pad {
+    padding-inline: 3.35rem !important;
+  }
+
+  .ornate-card-pad--folio {
+    padding-block: 3.25rem !important;
+  }
+}
+
+/* Warm Coastal Text Shadows */
+.hero-text-shadow {
+  text-shadow: 0 2px 20px rgba(16, 30, 38, 0.52);
+}
+
+.gardens-text-shadow {
+  text-shadow: 0 2px 16px rgba(16, 30, 38, 0.50);
+}
+
+.title-amp {
+  font-family: var(--font-serif);
+  font-size: 0.84em;
+  font-weight: 300;
+  font-style: italic;
+  padding-inline: 0.22em;
+}
+
+/* Living Villa Portrait Video Frame */
+.villa-reel-crop {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 14;
+  object-fit: cover;
+  object-position: center 45%;
+}
+
+/* Dress Code 6-Swatch Celebration Palette */
+.palette-swatches {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem 0.9rem;
+  max-width: 24rem;
+  margin-inline: auto;
+  margin-top: 2rem;
+}
+
+@media (min-width: 640px) {
+  .palette-swatches {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    max-width: 34rem;
+    gap: 1rem;
+  }
+}
+
+.swatch-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.swatch-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(252, 253, 247, 0.72);
+  box-shadow: 0 8px 22px rgba(16, 30, 38, 0.28), inset 0 0 0 2px rgba(255, 255, 255, 0.14);
+}
+
+.swatch-name {
+  font-family: var(--font-caps);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(252, 253, 247, 0.9);
+  line-height: 1.25;
+}
+
+/* Single Centered Venue Map Card + Whisper Keyline */
+.map-aperture {
+  position: relative;
+}
+
+.map-aperture::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(156, 166, 122, 0.42);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.map-coastal-filter {
+  filter: sepia(0.18) saturate(0.72) hue-rotate(155deg) contrast(0.95);
+}
+
+/* Two-Day Schedule Wide Time Column */
+.weekend-line {
+  left: 7.45rem;
+}
+
+.weekend-row {
+  grid-template-columns: 6.7rem 1.5rem minmax(0, 1fr);
+}
+
+/* 3-Option Radio Stack on Mobile -> Row on Desktop */
+.radio-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+}
+
+@media (min-width: 520px) {
+  .radio-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Silky Conditional RSVP Drawers */
+.rsvp-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: 0 !important;
+  pointer-events: none;
+  transition: grid-template-rows 380ms var(--ease-couture),
+              opacity 280ms ease,
+              margin-top 380ms var(--ease-couture);
+}
+
+.rsvp-drawer.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 2rem !important;
+  pointer-events: auto;
+}
+
+.rsvp-drawer-inner {
+  overflow: hidden;
+}
+
+/* Closing Twilight Breath + Tactile Ergonomics */
+@keyframes closingBreath {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.055);
+  }
+}
+
+.closing-twilight-img {
+  filter: saturate(0.96) brightness(0.94) contrast(1.04);
+  transform-origin: center 50%;
+  animation: closingBreath 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.tap-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-block: 0.5rem;
+}
+
+input,
+textarea {
+  transition: border-color 300ms var(--ease-couture);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rsvp-drawer,
+  input,
+  textarea {
+    transition: none;
+  }
+  .closing-twilight-img {
+    animation: none;
+  }
+}
