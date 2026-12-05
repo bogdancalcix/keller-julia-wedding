@@ -33,8 +33,8 @@
     linear-gradient(180deg, rgba(20, 36, 46, 0.22) 0%, rgba(20, 36, 46, 0.44) 50%, rgba(20, 36, 46, 0.56) 100%);
 
   --scrim-warm-closing:
-    radial-gradient(ellipse 72% 58% at 50% 50%, rgba(20, 36, 46, 0.48) 0%, rgba(20, 36, 46, 0.18) 72%, rgba(20, 36, 46, 0.36) 100%),
-    linear-gradient(180deg, rgba(20, 36, 46, 0.22) 0%, rgba(20, 36, 46, 0.16) 45%, rgba(20, 36, 46, 0.52) 100%);
+    radial-gradient(ellipse 74% 60% at 50% 50%, rgba(18, 33, 42, 0.58) 0%, rgba(18, 33, 42, 0.28) 72%, rgba(18, 33, 42, 0.44) 100%),
+    linear-gradient(180deg, rgba(18, 33, 42, 0.28) 0%, rgba(18, 33, 42, 0.24) 45%, rgba(18, 33, 42, 0.62) 100%);
 }
 
 .scrim-warm-hero {
