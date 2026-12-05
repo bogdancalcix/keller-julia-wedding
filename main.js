@@ -59,7 +59,7 @@
     }
   }
 
-  /* 2b. Unified Swipeable Atelier Gallery + Full-Screen Lightbox */
+  /* 2b. Unified Seamless Infinite Atelier Carousel + Relaxed Viewport-Gated Autoplay + Lightbox */
   const GALLERY_ITEMS = [
     { src: "assets/images/gallery/01_pool.jpg", roman: "I", title: "The Panoramic Pool" },
     { src: "assets/images/gallery/02_loggia.jpg", roman: "II", title: "The Ivy Loggia" },
@@ -70,8 +70,10 @@
     { src: "assets/images/gallery/07_baroque_salon.jpg", roman: "VII", title: "The Baroque Salon" }
   ];
 
+  const villaSection = document.getElementById("villa");
+  const villaStage = document.querySelector(".villa-carousel-stage");
   const villaTrack = document.getElementById("villa-track");
-  const villaSlides = Array.from(document.querySelectorAll(".villa-slide[data-slide-idx]"));
+  const origSlides = Array.from(document.querySelectorAll(".villa-slide[data-slide-idx]"));
   const villaDashes = Array.from(document.querySelectorAll(".villa-dash[data-dash-idx]"));
   const villaPrev = document.getElementById("villa-prev");
   const villaNext = document.getElementById("villa-next");
@@ -86,8 +88,13 @@
   const lbPrev = document.getElementById("lb-prev");
   const lbNext = document.getElementById("lb-next");
 
-  let activeSlideIdx = 0;
+  const N_REAL = origSlides.length;
+  const CLONES_PER_SIDE = 2;
+  let activeDomIdx = CLONES_PER_SIDE; // Starts on Real Slide 0 (The Panoramic Pool)
+  let activeRealIdx = 0;
   let lbIndex = 0;
+
+  let syncAutoplay = () => {};
 
   const showLb = (idx) => {
     if (!lb || !lbImg) return;
@@ -99,60 +106,217 @@
     if (lbCaption) lbCaption.textContent = item.title;
     lb.hidden = false;
     document.body.style.overflow = "hidden";
+    syncAutoplay();
   };
 
   const closeLb = () => {
     if (!lb) return;
     lb.hidden = true;
     document.body.style.overflow = "";
+    syncAutoplay();
   };
 
-  if (villaTrack && villaSlides.length) {
-    const syncActiveUI = (idx) => {
-      if (idx === activeSlideIdx && villaSlides[idx].classList.contains("is-active")) return;
-      activeSlideIdx = idx;
-      villaSlides.forEach((s, i) => s.classList.toggle("is-active", i === idx));
-      villaDashes.forEach((d, i) => d.setAttribute("aria-current", i === idx ? "true" : "false"));
-      const item = GALLERY_ITEMS[idx];
+  if (villaTrack && N_REAL > 0) {
+    // Build 2 seamless edge clones on each side so Slide I is flanked symmetrically and VII -> I glides forward endlessly
+    const makeClone = (sourceSlide) => {
+      const clone = sourceSlide.cloneNode(true);
+      clone.classList.remove("is-active");
+      clone.setAttribute("aria-hidden", "true");
+      clone.setAttribute("tabindex", "-1");
+      clone.setAttribute("data-clone", "true");
+      const img = clone.querySelector("img");
+      if (img) img.loading = "eager";
+      return clone;
+    };
+
+    const headClones = origSlides.slice(-CLONES_PER_SIDE).map(makeClone);
+    const tailClones = origSlides.slice(0, CLONES_PER_SIDE).map(makeClone);
+    headClones.reverse().forEach((c) => villaTrack.insertBefore(c, villaTrack.firstChild));
+    tailClones.forEach((c) => villaTrack.appendChild(c));
+
+    // Also eagerly load Slide VII so the left flank of Slide I is immediately crisp
+    const lastRealImg = origSlides[N_REAL - 1].querySelector("img");
+    if (lastRealImg) lastRealImg.loading = "eager";
+    const secondRealImg = origSlides[1] && origSlides[1].querySelector("img");
+    if (secondRealImg) secondRealImg.loading = "eager";
+
+    const allSlides = Array.from(villaTrack.querySelectorAll(".villa-slide"));
+
+    const realIdxForDom = (domIdx) => {
+      const r = Number(allSlides[domIdx]?.getAttribute("data-slide-idx") || 0);
+      return ((r % N_REAL) + N_REAL) % N_REAL;
+    };
+
+    const scrollLeftForDom = (domIdx) => {
+      const slide = allSlides[domIdx];
+      if (!slide) return 0;
+      return Math.max(0, slide.offsetLeft - (villaTrack.clientWidth - slide.offsetWidth) / 2);
+    };
+
+    const syncActiveUI = (domIdx) => {
+      const realIdx = realIdxForDom(domIdx);
+      activeDomIdx = domIdx;
+      activeRealIdx = realIdx;
+      allSlides.forEach((s, i) => s.classList.toggle("is-active", i === domIdx));
+      villaDashes.forEach((d, i) => d.setAttribute("aria-current", i === realIdx ? "true" : "false"));
+      const item = GALLERY_ITEMS[realIdx];
       if (plaqueNum) plaqueNum.textContent = `${item.roman} / VII`;
       if (plaqueTitle) plaqueTitle.textContent = item.title;
     };
 
-    const centerSlide = (idx, smooth = true) => {
-      const targetIdx = (idx + villaSlides.length) % villaSlides.length;
-      const slide = villaSlides[targetIdx];
-      if (!slide) return;
-      const targetLeft = slide.offsetLeft - (villaTrack.clientWidth - slide.offsetWidth) / 2;
+    const jumpSilentlyToDom = (targetDomIdx) => {
+      villaTrack.classList.add("is-jumping");
+      villaTrack.style.scrollSnapType = "none";
+      villaTrack.scrollLeft = scrollLeftForDom(targetDomIdx);
+      syncActiveUI(targetDomIdx);
+      void villaTrack.offsetWidth; // Commit instant position with transitions off
+      villaTrack.style.scrollSnapType = "";
+      window.requestAnimationFrame(() => villaTrack.classList.remove("is-jumping"));
+    };
+
+    const goToDom = (domIdx, smooth = true) => {
+      const clamped = Math.max(0, Math.min(allSlides.length - 1, domIdx));
+      if (!smooth || prefersReducedMotion) {
+        jumpSilentlyToDom(clamped);
+        return;
+      }
       villaTrack.scrollTo({
-        left: Math.max(0, targetLeft),
-        behavior: smooth && !prefersReducedMotion ? "smooth" : "auto"
+        left: scrollLeftForDom(clamped),
+        behavior: "smooth"
       });
-      syncActiveUI(targetIdx);
+      syncActiveUI(clamped);
+    };
+
+    const goToReal = (realIdx, smooth = true) => {
+      const targetReal = ((realIdx % N_REAL) + N_REAL) % N_REAL;
+      goToDom(CLONES_PER_SIDE + targetReal, smooth);
+    };
+
+    const normalizeIfClone = () => {
+      if (activeDomIdx < CLONES_PER_SIDE) {
+        jumpSilentlyToDom(activeDomIdx + N_REAL);
+      } else if (activeDomIdx >= CLONES_PER_SIDE + N_REAL) {
+        jumpSilentlyToDom(activeDomIdx - N_REAL);
+      }
     };
 
     let scrollRaf = 0;
+    let settleTimer = 0;
+    let dragging = false;
+    let touching = false;
+
     const detectCenteredSlide = () => {
       scrollRaf = 0;
       const center = villaTrack.scrollLeft + villaTrack.clientWidth / 2;
-      let bestIdx = 0;
+      let bestDom = activeDomIdx;
       let bestDist = Infinity;
-      villaSlides.forEach((slide, i) => {
+      allSlides.forEach((slide, i) => {
         const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
         const dist = Math.abs(slideCenter - center);
         if (dist < bestDist) {
           bestDist = dist;
-          bestIdx = i;
+          bestDom = i;
         }
       });
-      syncActiveUI(bestIdx);
+      syncActiveUI(bestDom);
     };
 
     villaTrack.addEventListener("scroll", () => {
       if (!scrollRaf) scrollRaf = window.requestAnimationFrame(detectCenteredSlide);
+      window.clearTimeout(settleTimer);
+      if (!dragging && !touching) {
+        settleTimer = window.setTimeout(() => {
+          detectCenteredSlide();
+          normalizeIfClone();
+        }, 160);
+      }
+    }, { passive: true });
+
+    // Relaxed Viewport-Gated Autoplay (starts ONLY when #villa is visible)
+    const AUTOPLAY_MS = 4500;       // Unhurried 4.5s luxury gallery cadence
+    const MANUAL_PAUSE_MS = 6500;   // Calm extra breathing room after guest interaction
+    let autoTimer = 0;
+    let isInView = false;
+    let isHovering = false;
+
+    const clearAutoTimer = () => {
+      if (autoTimer) {
+        window.clearTimeout(autoTimer);
+        autoTimer = 0;
+      }
+    };
+
+    const canAutoplay = () =>
+      isInView &&
+      !prefersReducedMotion &&
+      !isHovering &&
+      !dragging &&
+      !touching &&
+      !document.hidden &&
+      (!lb || lb.hidden);
+
+    const scheduleAutoplay = (delay = AUTOPLAY_MS) => {
+      clearAutoTimer();
+      if (!canAutoplay()) return;
+      autoTimer = window.setTimeout(() => {
+        if (!canAutoplay()) return;
+        normalizeIfClone();
+        goToDom(activeDomIdx + 1, true);
+        scheduleAutoplay(AUTOPLAY_MS);
+      }, delay);
+    };
+
+    syncAutoplay = (delay = AUTOPLAY_MS) => {
+      if (canAutoplay()) scheduleAutoplay(delay);
+      else clearAutoTimer();
+    };
+
+    const onUserInteract = () => {
+      clearAutoTimer();
+      scheduleAutoplay(MANUAL_PAUSE_MS);
+    };
+
+    if (villaSection && "IntersectionObserver" in window) {
+      const vpObs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            isInView = entry.isIntersecting;
+            syncAutoplay(AUTOPLAY_MS);
+          });
+        },
+        { threshold: 0.3 }
+      );
+      vpObs.observe(villaSection);
+    }
+
+    if (villaStage) {
+      villaStage.addEventListener("mouseenter", () => {
+        isHovering = true;
+        clearAutoTimer();
+      });
+      villaStage.addEventListener("mouseleave", () => {
+        isHovering = false;
+        syncAutoplay(AUTOPLAY_MS);
+      });
+    }
+
+    document.addEventListener("visibilitychange", () => syncAutoplay(AUTOPLAY_MS));
+
+    villaTrack.addEventListener("touchstart", () => {
+      touching = true;
+      clearAutoTimer();
+    }, { passive: true });
+    villaTrack.addEventListener("touchend", () => {
+      touching = false;
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => {
+        detectCenteredSlide();
+        normalizeIfClone();
+      }, 220);
+      onUserInteract();
     }, { passive: true });
 
     // Gentle desktop mouse-drag swiping
-    let dragging = false;
     let draggedPx = 0;
     let dragStartX = 0;
     let dragStartScroll = 0;
@@ -164,6 +328,7 @@
       dragStartX = e.clientX;
       dragStartScroll = villaTrack.scrollLeft;
       villaTrack.style.scrollSnapType = "none";
+      clearAutoTimer();
     });
 
     window.addEventListener("pointermove", (e) => {
@@ -178,46 +343,70 @@
       dragging = false;
       villaTrack.style.scrollSnapType = "";
       detectCenteredSlide();
-      if (draggedPx > 8) centerSlide(activeSlideIdx, true);
+      if (draggedPx > 8) goToDom(activeDomIdx, true);
+      onUserInteract();
     };
     window.addEventListener("pointerup", endDrag);
     window.addEventListener("pointercancel", endDrag);
 
-    // Click inactive peeking slide -> glide smoothly to center; click active center slide -> open Lightbox
-    villaSlides.forEach((slide, idx) => {
+    // Click peeking slide -> glide smoothly to center; click active center slide -> open Lightbox
+    allSlides.forEach((slide, domIdx) => {
       slide.addEventListener("click", (e) => {
         if (draggedPx > 8) {
           e.preventDefault();
           draggedPx = 0;
           return;
         }
-        if (idx !== activeSlideIdx) {
-          centerSlide(idx, true);
+        if (domIdx !== activeDomIdx) {
+          goToDom(domIdx, true);
+          onUserInteract();
         } else {
-          showLb(idx);
+          showLb(realIdxForDom(domIdx));
         }
       });
     });
 
     villaDashes.forEach((dash, idx) => {
-      dash.addEventListener("click", () => centerSlide(idx, true));
+      dash.addEventListener("click", () => {
+        normalizeIfClone();
+        goToReal(idx, true);
+        onUserInteract();
+      });
     });
 
-    if (villaPrev) villaPrev.addEventListener("click", () => centerSlide(activeSlideIdx - 1, true));
-    if (villaNext) villaNext.addEventListener("click", () => centerSlide(activeSlideIdx + 1, true));
+    if (villaPrev) {
+      villaPrev.addEventListener("click", () => {
+        normalizeIfClone();
+        goToDom(activeDomIdx - 1, true);
+        onUserInteract();
+      });
+    }
+    if (villaNext) {
+      villaNext.addEventListener("click", () => {
+        normalizeIfClone();
+        goToDom(activeDomIdx + 1, true);
+        onUserInteract();
+      });
+    }
 
     villaTrack.addEventListener("keydown", (e) => {
       if (e.key === "ArrowLeft") {
         e.preventDefault();
-        centerSlide(activeSlideIdx - 1, true);
+        normalizeIfClone();
+        goToDom(activeDomIdx - 1, true);
+        onUserInteract();
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
-        centerSlide(activeSlideIdx + 1, true);
+        normalizeIfClone();
+        goToDom(activeDomIdx + 1, true);
+        onUserInteract();
       }
     });
 
-    // Guarantee Slide 0 (Pool) sits dead center on initial load & resize
-    window.requestAnimationFrame(() => centerSlide(0, false));
+    // Center Real Slide 0 (The Panoramic Pool) silently on load and keep centered on viewport resize
+    const recenter = () => jumpSilentlyToDom(CLONES_PER_SIDE + activeRealIdx);
+    window.requestAnimationFrame(recenter);
+    window.addEventListener("resize", recenter, { passive: true });
   }
 
   if (lb && lbImg) {

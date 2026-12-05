@@ -228,6 +228,11 @@
   filter: saturate(1);
 }
 
+.villa-track.is-jumping .villa-slide,
+.villa-track.is-jumping .villa-slide-mat {
+  transition: none !important;
+}
+
 .villa-slide-mat {
   position: relative;
   display: block;
