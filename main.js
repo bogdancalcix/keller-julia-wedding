@@ -7,12 +7,10 @@
   "use strict";
 
   /**
-   * ZERO-SUPABASE LIVE RSVP BACKEND (Google Sheets + Apps Script Web App)
-   * Follow rsvp-backend/SETUP.md, then paste your deployed Web App URL here
-   * and in replies.js. While empty, replies save to localStorage so you can
-   * test index.html + replies.html end-to-end immediately.
+   * LIVE SUPABASE MULTI-COUPLE RSVP BACKEND (mywedding-api Edge Function)
    */
-  const RSVP_API_URL = "";
+  const RSVP_API_URL = "https://gfkpxyxgrfaumyqalgpg.supabase.co/functions/v1/mywedding-api";
+  const WEDDING_SLUG = "keller-julia";
   const LOCAL_STORAGE_KEY = "kj_rsvp_replies_v1";
 
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -336,7 +334,8 @@
         attendChoice === "both" ? "Both days (Sept 17 & 18)" : attendChoice === "wedding" ? "Wedding day (Sept 18)" : "Declined";
 
       const payload = {
-        action: "submit",
+        action: "rsvp",
+        wedding_slug: WEDDING_SLUG,
         id: `rsvp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         submitted_at: new Date().toISOString(),
         full_name: fullName,
@@ -354,7 +353,7 @@
         if (RSVP_API_URL) {
           const res = await fetch(RSVP_API_URL, {
             method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
             body: JSON.stringify(payload)
           });
           if (!res.ok) throw new Error("HTTP");
