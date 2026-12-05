@@ -180,8 +180,8 @@
   position: relative;
   max-width: 72rem;
   margin-inline: auto;
-  --slide-w: min(76vw, 320px);
-  --slide-gap: 0.75rem;
+  --slide-w: min(70vw, 290px);
+  --slide-gap: 0.4rem;
 }
 
 .villa-track {
