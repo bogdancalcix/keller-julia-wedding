@@ -217,9 +217,9 @@
   opacity: 0.45;
   filter: saturate(0.86);
   transition:
-    transform 520ms var(--ease-couture),
-    opacity 460ms var(--ease-couture),
-    filter 460ms var(--ease-couture);
+    transform 950ms var(--ease-couture),
+    opacity 900ms var(--ease-couture),
+    filter 900ms var(--ease-couture);
 }
 
 .villa-slide.is-active {
@@ -239,7 +239,7 @@
   background: var(--paper);
   padding: 10px;
   box-shadow: 0 22px 48px -24px rgba(30, 55, 69, 0.30);
-  transition: box-shadow 460ms var(--ease-couture);
+  transition: box-shadow 900ms var(--ease-couture);
 }
 
 .villa-slide:not(.is-active) .villa-slide-mat {

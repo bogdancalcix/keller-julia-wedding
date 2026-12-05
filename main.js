@@ -164,7 +164,22 @@
       if (plaqueTitle) plaqueTitle.textContent = item.title;
     };
 
+    let glideRaf = 0;
+    let isGliding = false;
+
+    const cancelGlide = () => {
+      if (glideRaf) {
+        window.cancelAnimationFrame(glideRaf);
+        glideRaf = 0;
+      }
+      if (isGliding) {
+        isGliding = false;
+        villaTrack.style.scrollSnapType = "";
+      }
+    };
+
     const jumpSilentlyToDom = (targetDomIdx) => {
+      cancelGlide();
       villaTrack.classList.add("is-jumping");
       villaTrack.style.scrollSnapType = "none";
       villaTrack.scrollLeft = scrollLeftForDom(targetDomIdx);
@@ -174,22 +189,55 @@
       window.requestAnimationFrame(() => villaTrack.classList.remove("is-jumping"));
     };
 
-    const goToDom = (domIdx, smooth = true) => {
+    const GLIDE_AUTO_MS = 1250;   // Unhurried 1.25s silk ease-in-out glide
+    const GLIDE_CLICK_MS = 820;   // Velvety responsive glide on arrow/dash/flank clicks
+
+    const goToDom = (domIdx, smooth = true, durationMs = GLIDE_CLICK_MS, onDone) => {
       const clamped = Math.max(0, Math.min(allSlides.length - 1, domIdx));
       if (!smooth || prefersReducedMotion) {
         jumpSilentlyToDom(clamped);
+        if (onDone) onDone();
         return;
       }
-      villaTrack.scrollTo({
-        left: scrollLeftForDom(clamped),
-        behavior: "smooth"
-      });
+
+      cancelGlide();
+      const startLeft = villaTrack.scrollLeft;
+      const targetLeft = scrollLeftForDom(clamped);
+      const delta = targetLeft - startLeft;
       syncActiveUI(clamped);
+
+      if (Math.abs(delta) < 1) {
+        normalizeIfClone();
+        if (onDone) onDone();
+        return;
+      }
+
+      isGliding = true;
+      villaTrack.style.scrollSnapType = "none";
+      const startTime = performance.now();
+
+      const step = (now) => {
+        const t = Math.min(1, (now - startTime) / durationMs);
+        // Weighted cubic ease-in-out: whisper launch, feather-soft landing
+        const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        villaTrack.scrollLeft = startLeft + delta * eased;
+        if (t < 1) {
+          glideRaf = window.requestAnimationFrame(step);
+        } else {
+          glideRaf = 0;
+          isGliding = false;
+          villaTrack.style.scrollSnapType = "";
+          normalizeIfClone();
+          if (onDone) onDone();
+        }
+      };
+
+      glideRaf = window.requestAnimationFrame(step);
     };
 
     const goToReal = (realIdx, smooth = true) => {
       const targetReal = ((realIdx % N_REAL) + N_REAL) % N_REAL;
-      goToDom(CLONES_PER_SIDE + targetReal, smooth);
+      goToDom(CLONES_PER_SIDE + targetReal, smooth, GLIDE_CLICK_MS);
     };
 
     const normalizeIfClone = () => {
@@ -207,6 +255,7 @@
 
     const detectCenteredSlide = () => {
       scrollRaf = 0;
+      if (isGliding) return;
       const center = villaTrack.scrollLeft + villaTrack.clientWidth / 2;
       let bestDom = activeDomIdx;
       let bestDist = Infinity;
@@ -222,6 +271,7 @@
     };
 
     villaTrack.addEventListener("scroll", () => {
+      if (isGliding) return;
       if (!scrollRaf) scrollRaf = window.requestAnimationFrame(detectCenteredSlide);
       window.clearTimeout(settleTimer);
       if (!dragging && !touching) {
@@ -233,7 +283,7 @@
     }, { passive: true });
 
     // Viewport-Gated Autoplay (starts ONLY when #villa is visible)
-    const AUTOPLAY_MS = 2000;       // 2s gallery cadence
+    const AUTOPLAY_MS = 2000;       // Calm 2s pause on each centered photo between 1.25s glides
     const MANUAL_PAUSE_MS = 3500;   // Brief breathing room after guest interaction
     let autoTimer = 0;
     let isInView = false;
@@ -261,8 +311,9 @@
       autoTimer = window.setTimeout(() => {
         if (!canAutoplay()) return;
         normalizeIfClone();
-        goToDom(activeDomIdx + 1, true);
-        scheduleAutoplay(AUTOPLAY_MS);
+        goToDom(activeDomIdx + 1, true, GLIDE_AUTO_MS, () => {
+          scheduleAutoplay(AUTOPLAY_MS);
+        });
       }, delay);
     };
 
@@ -302,8 +353,16 @@
 
     document.addEventListener("visibilitychange", () => syncAutoplay(AUTOPLAY_MS));
 
+    villaTrack.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaX) > 4) {
+        cancelGlide();
+        onUserInteract();
+      }
+    }, { passive: true });
+
     villaTrack.addEventListener("touchstart", () => {
       touching = true;
+      cancelGlide();
       clearAutoTimer();
     }, { passive: true });
     villaTrack.addEventListener("touchend", () => {
@@ -323,6 +382,7 @@
 
     villaTrack.addEventListener("pointerdown", (e) => {
       if (e.pointerType === "touch") return;
+      cancelGlide();
       dragging = true;
       draggedPx = 0;
       dragStartX = e.clientX;
@@ -343,7 +403,7 @@
       dragging = false;
       villaTrack.style.scrollSnapType = "";
       detectCenteredSlide();
-      if (draggedPx > 8) goToDom(activeDomIdx, true);
+      if (draggedPx > 8) goToDom(activeDomIdx, true, 520);
       onUserInteract();
     };
     window.addEventListener("pointerup", endDrag);
