@@ -117,56 +117,393 @@
   padding-inline: 0.22em;
 }
 
-/* Living Villa Portrait Video Frame */
-.villa-reel-crop {
-  display: block;
-  width: 100%;
-  aspect-ratio: 9 / 14;
-  object-fit: cover;
-  object-position: center 45%;
+/* Full Separate Dates with Copperplate Italic Ampersand */
+.dates-full-line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.12em 0.45em;
 }
 
-/* Dress Code 6-Swatch Celebration Palette */
-.palette-swatches {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.1rem 0.9rem;
-  max-width: 24rem;
+.dates-full-line > span {
+  white-space: nowrap;
+}
+
+.dates-full-line .date-amp {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 300;
+  font-size: 0.92em;
+  opacity: 0.88;
+}
+
+/* Balanced Intro Verse (Zero Dangling Orphan Lines) */
+.intro-verse {
+  max-width: 31rem;
   margin-inline: auto;
-  margin-top: 2rem;
+}
+
+.intro-verse p {
+  text-wrap: balance;
+}
+
+.intro-verse p + p {
+  margin-top: 1rem;
+}
+
+/* Single-Line Calligraphic Villa Caption */
+.villa-caption-single {
+  white-space: nowrap;
+  font-size: clamp(2rem, 6.4vw, 2.55rem);
+  line-height: 1.2;
+}
+
+/* Editorial 7-Photo Villa Gallery (Featured Ornate Pool Frame + 3x2 / Swipe Strip) */
+.villa-lead-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+  text-align: left;
+}
+
+.villa-lead-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center 78%;
+  transition: transform 650ms var(--ease-couture);
+}
+
+.villa-lead-btn:hover .villa-lead-img {
+  transform: scale(1.03);
+}
+
+.villa-gallery-wrap {
+  margin-top: 2.75rem;
+}
+
+.villa-gallery-grid {
+  display: flex;
+  gap: 0.9rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.25rem 1.5rem 1rem;
+  margin-inline: -1.5rem;
+  scrollbar-width: none;
+}
+
+.villa-gallery-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.villa-card {
+  flex: 0 0 74%;
+  scroll-snap-align: center;
+  appearance: none;
+  border: 1px solid rgba(156, 166, 122, 0.38);
+  background: #FCFDF7;
+  padding: 7px 7px 12px;
+  box-shadow: 0 14px 32px -20px rgba(30, 55, 69, 0.22);
+  cursor: pointer;
+  text-align: center;
+  transition: transform 360ms var(--ease-couture), border-color 280ms ease, box-shadow 360ms var(--ease-couture);
+}
+
+.villa-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(109, 120, 80, 0.65);
+  box-shadow: 0 20px 38px -22px rgba(30, 55, 69, 0.30);
+}
+
+.villa-card-frame {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background: var(--paper);
+}
+
+.villa-card-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 50%;
+  transition: transform 650ms var(--ease-couture);
+}
+
+.villa-card:hover .villa-card-img {
+  transform: scale(1.04);
+}
+
+.villa-card-caption {
+  display: block;
+  margin-top: 0.7rem;
+  font-family: var(--font-caps);
+  font-size: 0.63rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  line-height: 1.3;
+}
+
+.villa-gallery-hint {
+  margin-top: 0.75rem;
+  text-align: center;
+  font-family: var(--font-caps);
+  font-size: 0.62rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+  opacity: 0.85;
+}
+
+.villa-gallery-hint .hint-desktop {
+  display: none;
 }
 
 @media (min-width: 640px) {
-  .palette-swatches {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    max-width: 43rem;
-    gap: 1.25rem;
+  .villa-gallery-wrap {
+    margin-top: 3.5rem;
+  }
+
+  .villa-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.35rem;
+    max-width: 56rem;
+    margin-inline: auto;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .villa-card {
+    flex: auto;
+    scroll-snap-align: none;
+    padding: 8px 8px 14px;
+  }
+
+  .villa-gallery-hint {
+    margin-top: 1.5rem;
+  }
+
+  .villa-gallery-hint .hint-mobile {
+    display: none;
+  }
+
+  .villa-gallery-hint .hint-desktop {
+    display: inline;
   }
 }
 
-.swatch-item {
+/* Minimal Full-Screen Editorial Lightbox */
+.villa-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.55rem;
+  justify-content: center;
+  padding: 4.5rem 1.25rem 3.5rem;
+  background: rgba(18, 33, 41, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #FCFDF7;
 }
 
-.swatch-circle {
-  width: 52px;
-  height: 52px;
-  border-radius: 9999px;
-  border: 1.5px solid rgba(252, 253, 247, 0.72);
-  box-shadow: 0 8px 22px rgba(16, 30, 38, 0.28), inset 0 0 0 2px rgba(255, 255, 255, 0.14);
+.villa-lightbox[hidden] {
+  display: none;
 }
 
-.swatch-name {
+.lb-figure {
+  position: relative;
+  max-width: min(92vw, 760px);
+  max-height: 76vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.lb-img {
+  max-width: 100%;
+  max-height: 70vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border: 1px solid rgba(252, 253, 247, 0.22);
+  box-shadow: 0 28px 60px rgba(8, 16, 20, 0.55);
+}
+
+.lb-meta {
+  margin-top: 1rem;
+  text-align: center;
   font-family: var(--font-caps);
-  font-size: 0.62rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(252, 253, 247, 0.86);
+}
+
+.lb-counter {
+  color: var(--gold-light);
+  margin-right: 0.75rem;
+}
+
+.lb-close {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(252, 253, 247, 0.28);
+  background: rgba(18, 33, 41, 0.5);
+  color: #FCFDF7;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 200ms ease, border-color 200ms ease;
+}
+
+.lb-close:hover {
+  background: rgba(252, 253, 247, 0.14);
+  border-color: rgba(252, 253, 247, 0.55);
+}
+
+.lb-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(252, 253, 247, 0.25);
+  background: rgba(18, 33, 41, 0.52);
+  color: #FCFDF7;
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  cursor: pointer;
+  transition: background 200ms ease, border-color 200ms ease;
+}
+
+.lb-nav:hover {
+  background: rgba(252, 253, 247, 0.14);
+  border-color: rgba(252, 253, 247, 0.55);
+}
+
+.lb-prev {
+  left: 1rem;
+}
+
+.lb-next {
+  right: 1rem;
+}
+
+@media (max-width: 639px) {
+  .lb-nav {
+    top: auto;
+    bottom: 1.25rem;
+    transform: none;
+  }
+
+  .lb-prev {
+    left: calc(50% - 58px);
+  }
+
+  .lb-next {
+    right: calc(50% - 58px);
+  }
+}
+
+/* Haute-Couture Dress Code Atelier Folio (Pure Paper Canvas, Zero Competing Photo) */
+.dress-band {
+  background-color: var(--paper);
+  border-top: 1px solid rgba(156, 166, 122, 0.34);
+  border-bottom: 1px solid rgba(156, 166, 122, 0.34);
+}
+
+.ornate-card-pad--dress {
+  padding-block: 3.1rem !important;
+}
+
+@media (min-width: 640px) {
+  .ornate-card-pad--dress {
+    padding-block: 3.75rem !important;
+  }
+}
+
+.atelier-swatches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-top: 2.35rem;
+}
+
+@media (min-width: 640px) {
+  .atelier-swatches {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.05rem;
+  }
+}
+
+.atelier-swatch-card {
+  background: #FCFDF7;
+  border: 1px solid rgba(156, 166, 122, 0.38);
+  padding: 8px 8px 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: transform 320ms var(--ease-couture), border-color 260ms ease;
+}
+
+.atelier-swatch-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(109, 120, 80, 0.65);
+}
+
+/* Baroque Arched-Top Silk Sample Chip (Echoing Villa Cattani Stuart's Loggia Arches) */
+.atelier-swatch-arch {
+  display: block;
+  width: 100%;
+  height: 76px;
+  border-radius: 999px 999px 3px 3px;
+  border: 1px solid rgba(30, 44, 51, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -10px 22px rgba(20, 36, 46, 0.06);
+}
+
+@media (min-width: 640px) {
+  .atelier-swatch-arch {
+    height: 86px;
+  }
+}
+
+.atelier-swatch-name {
+  margin-top: 0.72rem;
+  font-family: var(--font-caps);
+  font-size: 0.63rem;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: rgba(252, 253, 247, 0.9);
+  color: var(--ink);
   line-height: 1.25;
   white-space: nowrap;
+}
+
+.atelier-swatch-note {
+  margin-top: 0.18rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.82rem;
+  color: var(--muted-foreground);
+  line-height: 1.2;
 }
 
 /* Single Centered Venue Map Card + Whisper Keyline */

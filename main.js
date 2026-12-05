@@ -47,18 +47,80 @@
     markHeroReady();
   }
 
-  /* 2. Reliable Silent Autoplay on Both Looping Videos */
-  ["hero-video", "villa-video"].forEach((id) => {
-    const vid = document.getElementById(id);
-    if (!vid) return;
+  /* 2. Reliable Silent Autoplay on Hero Drone Film */
+  const heroVid = document.getElementById("hero-video");
+  if (heroVid) {
     if (prefersReducedMotion) {
-      vid.pause();
+      heroVid.pause();
     } else {
-      vid.muted = true;
-      const p = vid.play();
+      heroVid.muted = true;
+      const p = heroVid.play();
       if (p && typeof p.catch === "function") p.catch(() => {});
     }
-  });
+  }
+
+  /* 2b. Editorial 7-Photo Villa Lightbox (Keyboard + Touch Swipe) */
+  const GALLERY_ITEMS = [
+    { src: "assets/images/gallery/01_pool.jpg", label: "I · The Panoramic Pool" },
+    { src: "assets/images/gallery/02_loggia.jpg", label: "II · The Ivy Loggia" },
+    { src: "assets/images/gallery/03_courtyard.jpg", label: "III · The Courtyard" },
+    { src: "assets/images/gallery/04_gallery_hall.jpg", label: "IV · The Floral Gallery" },
+    { src: "assets/images/gallery/05_adriatic_window.jpg", label: "V · Views to the Sea" },
+    { src: "assets/images/gallery/06_fresco_corridor.jpg", label: "VI · The Frescoed Passage" },
+    { src: "assets/images/gallery/07_baroque_salon.jpg", label: "VII · The Baroque Salon" }
+  ];
+  const lb = document.getElementById("villa-lightbox");
+  const lbImg = document.getElementById("lb-img");
+  const lbCounter = document.getElementById("lb-counter");
+  const lbCaption = document.getElementById("lb-caption");
+  const lbClose = document.getElementById("lb-close");
+  const lbPrev = document.getElementById("lb-prev");
+  const lbNext = document.getElementById("lb-next");
+  let lbIndex = 0;
+
+  if (lb && lbImg) {
+    const showLb = (idx) => {
+      lbIndex = (idx + GALLERY_ITEMS.length) % GALLERY_ITEMS.length;
+      const item = GALLERY_ITEMS[lbIndex];
+      lbImg.src = item.src;
+      lbImg.alt = item.label;
+      if (lbCounter) lbCounter.textContent = `${lbIndex + 1} / ${GALLERY_ITEMS.length}`;
+      if (lbCaption) lbCaption.textContent = item.label;
+      lb.hidden = false;
+      document.body.style.overflow = "hidden";
+    };
+    const closeLb = () => {
+      lb.hidden = true;
+      document.body.style.overflow = "";
+    };
+
+    document.querySelectorAll("[data-gallery-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        showLb(Number(btn.getAttribute("data-gallery-idx")) || 0);
+      });
+    });
+    if (lbClose) lbClose.addEventListener("click", closeLb);
+    if (lbPrev) lbPrev.addEventListener("click", () => showLb(lbIndex - 1));
+    if (lbNext) lbNext.addEventListener("click", () => showLb(lbIndex + 1));
+    lb.addEventListener("click", (e) => {
+      if (e.target === lb) closeLb();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (lb.hidden) return;
+      if (e.key === "Escape") closeLb();
+      else if (e.key === "ArrowLeft") showLb(lbIndex - 1);
+      else if (e.key === "ArrowRight") showLb(lbIndex + 1);
+    });
+
+    let touchStartX = 0;
+    lb.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+    }, { passive: true });
+    lb.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 45) showLb(dx < 0 ? lbIndex + 1 : lbIndex - 1);
+    }, { passive: true });
+  }
 
   /* 3. Scroll Reveals & Lazy Coastal Map Hydration */
   const revealEls = document.querySelectorAll(".reveal");
