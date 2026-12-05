@@ -232,9 +232,9 @@
       }
     }, { passive: true });
 
-    // Relaxed Viewport-Gated Autoplay (starts ONLY when #villa is visible)
-    const AUTOPLAY_MS = 4500;       // Unhurried 4.5s luxury gallery cadence
-    const MANUAL_PAUSE_MS = 6500;   // Calm extra breathing room after guest interaction
+    // Viewport-Gated Autoplay (starts ONLY when #villa is visible)
+    const AUTOPLAY_MS = 2000;       // 2s gallery cadence
+    const MANUAL_PAUSE_MS = 3500;   // Brief breathing room after guest interaction
     let autoTimer = 0;
     let isInView = false;
     let isHovering = false;
