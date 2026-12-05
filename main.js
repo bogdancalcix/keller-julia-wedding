@@ -59,16 +59,25 @@
     }
   }
 
-  /* 2b. Editorial 7-Photo Villa Lightbox (Keyboard + Touch Swipe) */
+  /* 2b. Unified Swipeable Atelier Gallery + Full-Screen Lightbox */
   const GALLERY_ITEMS = [
-    { src: "assets/images/gallery/01_pool.jpg", label: "I · The Panoramic Pool" },
-    { src: "assets/images/gallery/02_loggia.jpg", label: "II · The Ivy Loggia" },
-    { src: "assets/images/gallery/03_courtyard.jpg", label: "III · The Courtyard" },
-    { src: "assets/images/gallery/04_gallery_hall.jpg", label: "IV · The Floral Gallery" },
-    { src: "assets/images/gallery/05_adriatic_window.jpg", label: "V · Views to the Sea" },
-    { src: "assets/images/gallery/06_fresco_corridor.jpg", label: "VI · The Frescoed Passage" },
-    { src: "assets/images/gallery/07_baroque_salon.jpg", label: "VII · The Baroque Salon" }
+    { src: "assets/images/gallery/01_pool.jpg", roman: "I", title: "The Panoramic Pool" },
+    { src: "assets/images/gallery/02_loggia.jpg", roman: "II", title: "The Ivy Loggia" },
+    { src: "assets/images/gallery/03_courtyard.jpg", roman: "III", title: "The Courtyard" },
+    { src: "assets/images/gallery/04_gallery_hall.jpg", roman: "IV", title: "The Floral Gallery" },
+    { src: "assets/images/gallery/05_adriatic_window.jpg", roman: "V", title: "Views to the Sea" },
+    { src: "assets/images/gallery/06_fresco_corridor.jpg", roman: "VI", title: "The Frescoed Passage" },
+    { src: "assets/images/gallery/07_baroque_salon.jpg", roman: "VII", title: "The Baroque Salon" }
   ];
+
+  const villaTrack = document.getElementById("villa-track");
+  const villaSlides = Array.from(document.querySelectorAll(".villa-slide[data-slide-idx]"));
+  const villaDashes = Array.from(document.querySelectorAll(".villa-dash[data-dash-idx]"));
+  const villaPrev = document.getElementById("villa-prev");
+  const villaNext = document.getElementById("villa-next");
+  const plaqueNum = document.getElementById("villa-plaque-num");
+  const plaqueTitle = document.getElementById("villa-plaque-title");
+
   const lb = document.getElementById("villa-lightbox");
   const lbImg = document.getElementById("lb-img");
   const lbCounter = document.getElementById("lb-counter");
@@ -76,29 +85,142 @@
   const lbClose = document.getElementById("lb-close");
   const lbPrev = document.getElementById("lb-prev");
   const lbNext = document.getElementById("lb-next");
+
+  let activeSlideIdx = 0;
   let lbIndex = 0;
 
-  if (lb && lbImg) {
-    const showLb = (idx) => {
-      lbIndex = (idx + GALLERY_ITEMS.length) % GALLERY_ITEMS.length;
-      const item = GALLERY_ITEMS[lbIndex];
-      lbImg.src = item.src;
-      lbImg.alt = item.label;
-      if (lbCounter) lbCounter.textContent = `${lbIndex + 1} / ${GALLERY_ITEMS.length}`;
-      if (lbCaption) lbCaption.textContent = item.label;
-      lb.hidden = false;
-      document.body.style.overflow = "hidden";
-    };
-    const closeLb = () => {
-      lb.hidden = true;
-      document.body.style.overflow = "";
+  const showLb = (idx) => {
+    if (!lb || !lbImg) return;
+    lbIndex = (idx + GALLERY_ITEMS.length) % GALLERY_ITEMS.length;
+    const item = GALLERY_ITEMS[lbIndex];
+    lbImg.src = item.src;
+    lbImg.alt = `${item.roman} · ${item.title}`;
+    if (lbCounter) lbCounter.textContent = `${item.roman} / VII`;
+    if (lbCaption) lbCaption.textContent = item.title;
+    lb.hidden = false;
+    document.body.style.overflow = "hidden";
+  };
+
+  const closeLb = () => {
+    if (!lb) return;
+    lb.hidden = true;
+    document.body.style.overflow = "";
+  };
+
+  if (villaTrack && villaSlides.length) {
+    const syncActiveUI = (idx) => {
+      if (idx === activeSlideIdx && villaSlides[idx].classList.contains("is-active")) return;
+      activeSlideIdx = idx;
+      villaSlides.forEach((s, i) => s.classList.toggle("is-active", i === idx));
+      villaDashes.forEach((d, i) => d.setAttribute("aria-current", i === idx ? "true" : "false"));
+      const item = GALLERY_ITEMS[idx];
+      if (plaqueNum) plaqueNum.textContent = `${item.roman} / VII`;
+      if (plaqueTitle) plaqueTitle.textContent = item.title;
     };
 
-    document.querySelectorAll("[data-gallery-idx]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        showLb(Number(btn.getAttribute("data-gallery-idx")) || 0);
+    const centerSlide = (idx, smooth = true) => {
+      const targetIdx = (idx + villaSlides.length) % villaSlides.length;
+      const slide = villaSlides[targetIdx];
+      if (!slide) return;
+      const targetLeft = slide.offsetLeft - (villaTrack.clientWidth - slide.offsetWidth) / 2;
+      villaTrack.scrollTo({
+        left: Math.max(0, targetLeft),
+        behavior: smooth && !prefersReducedMotion ? "smooth" : "auto"
+      });
+      syncActiveUI(targetIdx);
+    };
+
+    let scrollRaf = 0;
+    const detectCenteredSlide = () => {
+      scrollRaf = 0;
+      const center = villaTrack.scrollLeft + villaTrack.clientWidth / 2;
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      villaSlides.forEach((slide, i) => {
+        const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
+        const dist = Math.abs(slideCenter - center);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = i;
+        }
+      });
+      syncActiveUI(bestIdx);
+    };
+
+    villaTrack.addEventListener("scroll", () => {
+      if (!scrollRaf) scrollRaf = window.requestAnimationFrame(detectCenteredSlide);
+    }, { passive: true });
+
+    // Gentle desktop mouse-drag swiping
+    let dragging = false;
+    let draggedPx = 0;
+    let dragStartX = 0;
+    let dragStartScroll = 0;
+
+    villaTrack.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "touch") return;
+      dragging = true;
+      draggedPx = 0;
+      dragStartX = e.clientX;
+      dragStartScroll = villaTrack.scrollLeft;
+      villaTrack.style.scrollSnapType = "none";
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - dragStartX;
+      draggedPx = Math.max(draggedPx, Math.abs(dx));
+      villaTrack.scrollLeft = dragStartScroll - dx;
+    });
+
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      villaTrack.style.scrollSnapType = "";
+      detectCenteredSlide();
+      if (draggedPx > 8) centerSlide(activeSlideIdx, true);
+    };
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
+
+    // Click inactive peeking slide -> glide smoothly to center; click active center slide -> open Lightbox
+    villaSlides.forEach((slide, idx) => {
+      slide.addEventListener("click", (e) => {
+        if (draggedPx > 8) {
+          e.preventDefault();
+          draggedPx = 0;
+          return;
+        }
+        if (idx !== activeSlideIdx) {
+          centerSlide(idx, true);
+        } else {
+          showLb(idx);
+        }
       });
     });
+
+    villaDashes.forEach((dash, idx) => {
+      dash.addEventListener("click", () => centerSlide(idx, true));
+    });
+
+    if (villaPrev) villaPrev.addEventListener("click", () => centerSlide(activeSlideIdx - 1, true));
+    if (villaNext) villaNext.addEventListener("click", () => centerSlide(activeSlideIdx + 1, true));
+
+    villaTrack.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        centerSlide(activeSlideIdx - 1, true);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        centerSlide(activeSlideIdx + 1, true);
+      }
+    });
+
+    // Guarantee Slide 0 (Pool) sits dead center on initial load & resize
+    window.requestAnimationFrame(() => centerSlide(0, false));
+  }
+
+  if (lb && lbImg) {
     if (lbClose) lbClose.addEventListener("click", closeLb);
     if (lbPrev) lbPrev.addEventListener("click", () => showLb(lbIndex - 1));
     if (lbNext) lbNext.addEventListener("click", () => showLb(lbIndex + 1));
@@ -201,13 +323,17 @@
   };
 
   const paintOrnateFrame = (svg) => {
+    const parent = svg.parentElement;
     const rect = svg.getBoundingClientRect();
-    if (rect.width < 40 || rect.height < 40) return;
+    const w = svg.clientWidth || (parent ? parent.clientWidth : 0) || rect.width;
+    const h = svg.clientHeight || (parent ? parent.clientHeight : 0) || rect.height;
+    if (w < 40 || h < 40) return;
     const color = svg.getAttribute("data-ornate-frame") || "var(--gold-deep)";
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     svg.innerHTML =
-      `<path d="${framePath(rect.width, rect.height, 12, 16)}" fill="none" stroke="${color}" stroke-width="1"></path>` +
-      `<path d="${framePath(rect.width, rect.height, 17, 13)}" fill="none" stroke="${color}" stroke-width="0.6" opacity="0.7"></path>` +
-      cornerPipsSvg(rect.width, rect.height, 12, 16, color);
+      `<path d="${framePath(w, h, 12, 16)}" fill="none" stroke="${color}" stroke-width="1"></path>` +
+      `<path d="${framePath(w, h, 17, 13)}" fill="none" stroke="${color}" stroke-width="0.6" opacity="0.7"></path>` +
+      cornerPipsSvg(w, h, 12, 16, color);
   };
 
   const ornateSvgs = document.querySelectorAll("svg[data-ornate-frame]");

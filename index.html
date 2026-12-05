@@ -53,7 +53,7 @@
       <noscript><style>.hero-line{opacity:1!important;translate:none!important}</style></noscript>
 
       <div id="hero-content" data-ready="false" class="group relative text-center text-cream hero-text-shadow">
-        <p class="hero-line font-caps text-xs tracking-[0.4em] uppercase sm:text-sm">We're getting married</p>
+        <p class="hero-line hero-kicker-crisp font-caps text-xs tracking-[0.4em] uppercase sm:text-sm">We're getting married</p>
         <h1 class="hero-line [transition-delay:250ms] mt-5 font-script text-[4rem] leading-[1.25] sm:text-8xl">
           Keller<span class="block py-1 font-serif text-[0.7em] leading-[1.3] font-light italic">&amp;</span>Julia
         </h1>
@@ -64,7 +64,7 @@
             <span>18 September 2027</span>
           </span>
         </p>
-        <p class="hero-line [transition-delay:850ms] mt-3 font-caps text-xs tracking-[0.25em] uppercase sm:text-sm">
+        <p class="hero-line hero-kicker-crisp [transition-delay:850ms] mt-3 font-caps text-xs tracking-[0.25em] uppercase sm:text-sm">
           <span class="dates-full-line">
             <span>Villa Cattani Stuart</span>
             <span aria-hidden="true">&middot;</span>
@@ -78,80 +78,100 @@
       </a>
     </header>
 
-    <!-- 02 · Villa Cattani Stuart Editorial Gallery (Lead Pool Frame + 6 Curated Estate Plates) -->
-    <section id="villa" class="bg-cream px-6 py-20 sm:py-28">
-      <div class="reveal mx-auto max-w-sm" data-shown="false">
-        <figure class="relative bg-paper p-3 shadow-card">
-          <button
-            type="button"
-            class="villa-lead-btn"
-            data-gallery-idx="0"
-            aria-label="Open photograph 1 of 7: The Panoramic Pool"
-          >
-            <img
-              src="assets/images/gallery/01_pool.jpg"
-              alt="The turquoise panoramic swimming pool and stone balustrade overlooking the hills at Villa Cattani Stuart"
-              width="768"
-              height="1376"
-              decoding="async"
-              class="villa-lead-img"
-            />
-          </button>
-          <svg class="pointer-events-none absolute inset-0 h-full w-full" data-ornate-frame="var(--gold-light)" aria-hidden="true"></svg>
-        </figure>
-        <p class="mt-8 text-center font-script text-gold-deep villa-caption-single">A weekend in Pesaro</p>
-      </div>
+    <!-- 02 · Unified Haute-Couture Swipeable Villa Gallery (All 7 Photos · Pool First) -->
+    <section id="villa" class="villa-section bg-cream py-20 sm:py-28">
+      <div class="reveal" data-shown="false">
+        <div class="villa-carousel-stage" role="region" aria-roledescription="carousel" aria-label="Villa Cattani Stuart photo gallery">
+          <button type="button" id="villa-prev" class="villa-arrow villa-arrow--prev" aria-label="Previous photograph">&lsaquo;</button>
 
-      <!-- 6 Curated Estate Photographs (3x2 Gallery on Desktop · Smooth Swipe Lookbook on Mobile) -->
-      <div class="reveal villa-gallery-wrap" data-shown="false">
-        <div class="villa-gallery-grid" role="list" aria-label="Villa Cattani Stuart photo gallery">
-          <button type="button" class="villa-card" role="listitem" data-gallery-idx="1" aria-label="View photograph 2 of 7: The Ivy Loggia">
-            <span class="villa-card-frame">
-              <img src="assets/images/gallery/02_loggia.jpg" alt="Ivy-draped stone loggia arches and terracotta planters at Villa Cattani Stuart" loading="lazy" decoding="async" class="villa-card-img" />
-            </span>
-            <span class="villa-card-caption">II &middot; The Ivy Loggia</span>
-          </button>
+          <div id="villa-track" class="villa-track" tabindex="0">
+            <button type="button" class="villa-slide is-active" data-slide-idx="0" aria-label="Photograph 1 of 7: The Panoramic Pool">
+              <span class="villa-slide-mat">
+                <span class="villa-slide-aperture">
+                  <img src="assets/images/gallery/01_pool.jpg" alt="The turquoise panoramic swimming pool and stone balustrade overlooking the hills at Villa Cattani Stuart" width="768" height="1376" decoding="async" class="villa-slide-img villa-slide-img--pool" />
+                </span>
+                <svg class="pointer-events-none absolute inset-0 h-full w-full" data-ornate-frame="var(--gold-light)" aria-hidden="true"></svg>
+              </span>
+            </button>
 
-          <button type="button" class="villa-card" role="listitem" data-gallery-idx="2" aria-label="View photograph 3 of 7: The Courtyard">
-            <span class="villa-card-frame">
-              <img src="assets/images/gallery/03_courtyard.jpg" alt="Sunlit 17th-century sandstone courtyard and stone wall fountain" loading="lazy" decoding="async" class="villa-card-img" />
-            </span>
-            <span class="villa-card-caption">III &middot; The Courtyard</span>
-          </button>
+            <button type="button" class="villa-slide" data-slide-idx="1" aria-label="Photograph 2 of 7: The Ivy Loggia">
+              <span class="villa-slide-mat">
+                <span class="villa-slide-aperture">
+                  <img src="assets/images/gallery/02_loggia.jpg" alt="Ivy-draped stone loggia arches and terracotta planters at Villa Cattani Stuart" loading="lazy" decoding="async" class="villa-slide-img" />
+                </span>
+                <svg class="pointer-events-none absolute inset-0 h-full w-full" data-ornate-frame="var(--gold-light)" aria-hidden="true"></svg>
+              </span>
+            </button>
 
-          <button type="button" class="villa-card" role="listitem" data-gallery-idx="3" aria-label="View photograph 4 of 7: The Floral Gallery">
-            <span class="villa-card-frame">
-              <img src="assets/images/gallery/04_gallery_hall.jpg" alt="Sunlit Baroque hall with draped marble consoles and floral arrangements" loading="lazy" decoding="async" class="villa-card-img" />
-            </span>
-            <span class="villa-card-caption">IV &middot; The Floral Gallery</span>
-          </button>
+            <button type="button" class="villa-slide" data-slide-idx="2" aria-label="Photograph 3 of 7: The Courtyard">
+              <span class="villa-slide-mat">
+                <span class="villa-slide-aperture">
+                  <img src="assets/images/gallery/03_courtyard.jpg" alt="Sunlit 17th-century sandstone courtyard and stone wall fountain" loading="lazy" decoding="async" class="villa-slide-img" />
+                </span>
+                <svg class="pointer-events-none absolute inset-0 h-full w-full" data-ornate-frame="var(--gold-light)" aria-hidden="true"></svg>
+              </span>
+            </button>
 
-          <button type="button" class="villa-card" role="listitem" data-gallery-idx="4" aria-label="View photograph 5 of 7: Views to the Sea">
-            <span class="villa-card-frame">
-              <img src="assets/images/gallery/05_adriatic_window.jpg" alt="Open antique villa window framing the green hills and Adriatic Sea on the horizon" loading="lazy" decoding="async" class="villa-card-img" />
-            </span>
-            <span class="villa-card-caption">V &middot; Views to the Sea</span>
-          </button>
+            <button type="button" class="villa-slide" data-slide-idx="3" aria-label="Photograph 4 of 7: The Floral Gallery">
+              <span class="villa-slide-mat">
+                <span class="villa-slide-aperture">
+                  <img src="assets/images/gallery/04_gallery_hall.jpg" alt="Sunlit Baroque hall with draped marble consoles and floral arrangements" loading="lazy" decoding="async" class="villa-slide-img" />
+                </span>
+                <svg class="pointer-events-none absolute inset-0 h-full w-full" data-ornate-frame="var(--gold-light)" aria-hidden="true"></svg>
+              </span>
+            </button>
 
-          <button type="button" class="villa-card" role="listitem" data-gallery-idx="5" aria-label="View photograph 6 of 7: The Frescoed Passage">
-            <span class="villa-card-frame">
-              <img src="assets/images/gallery/06_fresco_corridor.jpg" alt="Historic Baroque frescoed vaulted ceiling corridor inside Villa Cattani Stuart" loading="lazy" decoding="async" class="villa-card-img" />
-            </span>
-            <span class="villa-card-caption">VI &middot; The Frescoed Passage</span>
-          </button>
+            <button type="button" class="villa-slide" data-slide-idx="4" aria-label="Photograph 5 of 7: Views to the Sea">
+              <span class="villa-slide-mat">
+                <span class="villa-slide-aperture">
+                  <img src="assets/images/gallery/05_adriatic_window.jpg" alt="Open antique villa window framing the green hills and Adriatic Sea on the horizon" loading="lazy" decoding="async" class="villa-slide-img" />
+                </span>
+                <svg class="pointer-events-none absolute inset-0 h-full w-full" data-ornate-frame="var(--gold-light)" aria-hidden="true"></svg>
+              </span>
+            </button>
 
-          <button type="button" class="villa-card" role="listitem" data-gallery-idx="6" aria-label="View photograph 7 of 7: The Baroque Salon">
-            <span class="villa-card-frame">
-              <img src="assets/images/gallery/07_baroque_salon.jpg" alt="Grand frescoed Baroque reception salon with antique fortepiano and gilded settee" loading="lazy" decoding="async" class="villa-card-img" />
-            </span>
-            <span class="villa-card-caption">VII &middot; The Baroque Salon</span>
-          </button>
+            <button type="button" class="villa-slide" data-slide-idx="5" aria-label="Photograph 6 of 7: The Frescoed Passage">
+              <span class="villa-slide-mat">
+                <span class="villa-slide-aperture">
+                  <img src="assets/images/gallery/06_fresco_corridor.jpg" alt="Historic Baroque frescoed vaulted ceiling corridor inside Villa Cattani Stuart" loading="lazy" decoding="async" class="villa-slide-img" />
+                </span>
+                <svg class="pointer-events-none absolute inset-0 h-full w-full" data-ornate-frame="var(--gold-light)" aria-hidden="true"></svg>
+              </span>
+            </button>
+
+            <button type="button" class="villa-slide" data-slide-idx="6" aria-label="Photograph 7 of 7: The Baroque Salon">
+              <span class="villa-slide-mat">
+                <span class="villa-slide-aperture">
+                  <img src="assets/images/gallery/07_baroque_salon.jpg" alt="Grand frescoed Baroque reception salon with antique fortepiano and gilded settee" loading="lazy" decoding="async" class="villa-slide-img" />
+                </span>
+                <svg class="pointer-events-none absolute inset-0 h-full w-full" data-ornate-frame="var(--gold-light)" aria-hidden="true"></svg>
+              </span>
+            </button>
+          </div>
+
+          <button type="button" id="villa-next" class="villa-arrow villa-arrow--next" aria-label="Next photograph">&rsaquo;</button>
         </div>
 
-        <p class="villa-gallery-hint">
-          <span class="hint-mobile">Swipe to explore &middot; Tap any photo</span>
-          <span class="hint-desktop">Select any photograph to view full size</span>
-        </p>
+        <!-- Museum Plaque + Hairline Pagination Dashes + Single-Line Calligraphic Signature -->
+        <div class="villa-plaque">
+          <p class="villa-plaque-meta" aria-live="polite">
+            <span id="villa-plaque-num" class="villa-plaque-num">I / VII</span>
+            <span class="villa-plaque-sep" aria-hidden="true"></span>
+            <span id="villa-plaque-title" class="villa-plaque-title">The Panoramic Pool</span>
+          </p>
+
+          <div class="villa-dashes" role="tablist" aria-label="Choose gallery photograph">
+            <button type="button" class="villa-dash" data-dash-idx="0" aria-current="true" aria-label="Go to photograph 1"><span class="villa-dash-bar"></span></button>
+            <button type="button" class="villa-dash" data-dash-idx="1" aria-current="false" aria-label="Go to photograph 2"><span class="villa-dash-bar"></span></button>
+            <button type="button" class="villa-dash" data-dash-idx="2" aria-current="false" aria-label="Go to photograph 3"><span class="villa-dash-bar"></span></button>
+            <button type="button" class="villa-dash" data-dash-idx="3" aria-current="false" aria-label="Go to photograph 4"><span class="villa-dash-bar"></span></button>
+            <button type="button" class="villa-dash" data-dash-idx="4" aria-current="false" aria-label="Go to photograph 5"><span class="villa-dash-bar"></span></button>
+            <button type="button" class="villa-dash" data-dash-idx="5" aria-current="false" aria-label="Go to photograph 6"><span class="villa-dash-bar"></span></button>
+            <button type="button" class="villa-dash" data-dash-idx="6" aria-current="false" aria-label="Go to photograph 7"><span class="villa-dash-bar"></span></button>
+          </div>
+
+          <p class="mt-6 text-center font-script text-gold-deep villa-caption-single">A weekend in Pesaro</p>
+        </div>
       </div>
     </section>
 
